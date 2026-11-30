@@ -1,0 +1,17 @@
+[theme]
+primaryColor = "#2D6CDF"
+backgroundColor = "#F4F6FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1F2937"
+font = "sans serif"
+
+[client]
+showErrorDetails = false
+toolbarMode = "minimal"
+showSidebarNavigation = false
+
+[logger]
+level = "warning"
+
+[ui]
+hideTopBar = false

@@ -1,0 +1,13 @@
+﻿user,date,score,niveau,variables,étiquette CERT
+NWT0098,2011-02-14,0.9961065215763596,critique,retraits USB par rapport à sa médiane habituelle ; visites de sites d'emploi ; branchements USB par rapport à sa médiane habituelle,malveillante
+CEJ0109,2011-02-14,0.9952829011405895,élevée,retraits USB par rapport à sa médiane habituelle ; visites de sites d'emploi ; connexions par rapport à ses pairs,malveillante
+MDH0580,2011-02-14,0.9947837372401228,élevée,retraits USB par rapport à sa médiane habituelle ; visites de sites d'emploi par rapport à ses 30 dernières journées ; courriels par rapport à ses 30 dernières journées,normale
+MAR0955,2011-02-14,0.9929368308083959,élevée,sites de divulgation par rapport à ses 30 dernières journées ; branchements USB par rapport à ses 30 dernières journées ; copies de fichiers sur clé par rapport à ses 30 dernières journées,normale
+HDH0928,2011-02-14,0.9928120398332793,élevée,retraits USB par rapport à sa médiane habituelle ; visites de sites d'emploi ; sites web distincts par rapport à sa médiane habituelle,normale
+IKR0401,2011-02-14,0.9927870816382559,élevée,retraits USB par rapport à sa médiane habituelle ; visites de sites d'emploi par rapport à ses 30 dernières journées ; archives par rapport à ses 30 dernières journées,normale
+DAL0673,2011-02-14,0.9927621234432326,élevée,retraits USB par rapport à sa médiane habituelle ; visites de sites d'emploi ; connexions par rapport à ses pairs,normale
+CQW0652,2011-02-14,0.9918137120323458,élevée,retraits USB par rapport à sa médiane habituelle ; visites de sites d'emploi ; connexions par rapport à ses pairs,normale
+HBO0413,2011-02-14,0.9895674744802456,élevée,retraits USB par rapport à sa médiane habituelle ; visites de sites d'emploi par rapport à ses 30 dernières journées ; visites de sites d'emploi,malveillante
+CCL0068,2011-02-14,0.9889435196046622,élevée,retraits USB par rapport à sa médiane habituelle ; visites de sites d'emploi par rapport à ses 30 dernières journées ; courriels par rapport à ses 30 dernières journées,normale
+AHD0848,2011-02-14,0.9884193975091722,élevée,courriels par rapport à sa médiane habituelle ; courriels par rapport à ses pairs ; visites de sites d'emploi,normale
+AJF0370,2011-02-14,0.9870217385878653,élevée,visites de sites d'emploi par rapport à ses 30 dernières journées ; retraits USB par rapport à sa médiane habituelle ; déconnexions,normale

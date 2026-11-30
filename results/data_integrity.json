@@ -1,0 +1,30 @@
+{
+  "labels": {
+    "insiders": 70,
+    "observables_users": 70,
+    "users_sans_observable": [],
+    "users_hors_insiders": [],
+    "jours_malveillants": 966,
+    "utilisateurs_par_scenario": {
+      "1": 30,
+      "2": 30,
+      "3": 10
+    },
+    "jours_par_scenario": {
+      "1": 85,
+      "2": 861,
+      "3": 20
+    }
+  },
+  "daily_table": {
+    "lignes": 330452,
+    "utilisateurs": 1000,
+    "jours": 501,
+    "date_min": "2010-01-02",
+    "date_max": "2011-05-17",
+    "doublons_user_date": 0,
+    "valeurs_manquantes": 0,
+    "journees_positives": 966,
+    "inities_labellises": 70
+  }
+}

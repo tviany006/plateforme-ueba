@@ -1,0 +1,34 @@
+{
+  "feature_set": "ueba_robust",
+  "n_variables": 63,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "niveaux": [
+    {
+      "niveau": "critique",
+      "tfp_vise": 0.001,
+      "seuil": 0.9959567724062197
+    },
+    {
+      "niveau": "élevée",
+      "tfp_vise": 0.01,
+      "seuil": 0.986023410786932
+    },
+    {
+      "niveau": "à surveiller",
+      "tfp_vise": 0.05,
+      "seuil": 0.9457408840192678
+    }
+  ],
+  "controle": {
+    "auc_pr_validation": 0.7737369817610851,
+    "auc_pr_test": 0.7907267736962206,
+    "tfp_test_seuil_1pct": 0.010014920919128619,
+    "rappel_test_seuil_1pct": 0.9456066945606695
+  }
+}

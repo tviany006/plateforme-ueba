@@ -1,0 +1,37 @@
+﻿user,date,rang,variable,libelle,valeur,contribution
+AJF0370,2011-02-14,1,n_http_job_search_z30,visites de sites d'emploi par rapport à ses 30 dernières journées,-0.439147412776947,0.9253172874450684
+AJF0370,2011-02-14,2,n_device_disconnect_ratio_med,retraits USB par rapport à sa médiane habituelle,0.9166666865348816,0.41778063774108887
+AJF0370,2011-02-14,3,n_logoff,déconnexions,6.0,0.37084633111953735
+MAR0955,2011-02-14,1,n_http_leak_z30,sites de divulgation par rapport à ses 30 dernières journées,-0.07662080228328705,1.6404056549072266
+MAR0955,2011-02-14,2,n_device_connect_z30,branchements USB par rapport à ses 30 dernières journées,-0.13714365661144257,1.2610535621643066
+MAR0955,2011-02-14,3,n_file_events_z30,copies de fichiers sur clé par rapport à ses 30 dernières journées,-0.1486496925354004,0.5677962303161621
+NWT0098,2011-02-14,1,n_device_disconnect_ratio_med,retraits USB par rapport à sa médiane habituelle,0.6666666865348816,1.6929385662078857
+NWT0098,2011-02-14,2,n_http_job_search,visites de sites d'emploi,10.0,1.291102409362793
+NWT0098,2011-02-14,3,n_device_connect_ratio_med,branchements USB par rapport à sa médiane habituelle,0.6666666865348816,0.5442224740982056
+DAL0673,2011-02-14,1,n_device_disconnect_ratio_med,retraits USB par rapport à sa médiane habituelle,1.0,1.3594176769256592
+DAL0673,2011-02-14,2,n_http_job_search,visites de sites d'emploi,3.0,1.231705904006958
+DAL0673,2011-02-14,3,n_logon_peer_dev,connexions par rapport à ses pairs,0.25,0.3819102942943573
+CCL0068,2011-02-14,1,n_device_disconnect_ratio_med,retraits USB par rapport à sa médiane habituelle,0.6666666865348816,1.181938886642456
+CCL0068,2011-02-14,2,n_http_job_search_z30,visites de sites d'emploi par rapport à ses 30 dernières journées,-0.7533408999443054,0.9124904870986938
+CCL0068,2011-02-14,3,n_email_z30,courriels par rapport à ses 30 dernières journées,-4.423009395599365,0.4463442862033844
+IKR0401,2011-02-14,1,n_device_disconnect_ratio_med,retraits USB par rapport à sa médiane habituelle,0.6666666865348816,1.1720914840698242
+IKR0401,2011-02-14,2,n_http_job_search_z30,visites de sites d'emploi par rapport à ses 30 dernières journées,-0.4294547438621521,1.0872645378112793
+IKR0401,2011-02-14,3,n_file_archive_z30,archives par rapport à ses 30 dernières journées,-0.071297287940979,0.5057479739189148
+HBO0413,2011-02-14,1,n_device_disconnect_ratio_med,retraits USB par rapport à sa médiane habituelle,1.0,1.3761141300201416
+HBO0413,2011-02-14,2,n_http_job_search_z30,visites de sites d'emploi par rapport à ses 30 dernières journées,-0.3421781361103058,0.7733860611915588
+HBO0413,2011-02-14,3,n_http_job_search,visites de sites d'emploi,1.0,0.4700029790401459
+HDH0928,2011-02-14,1,n_device_disconnect_ratio_med,retraits USB par rapport à sa médiane habituelle,0.3333333432674408,1.3978683948516846
+HDH0928,2011-02-14,2,n_http_job_search,visites de sites d'emploi,4.0,1.0032618045806885
+HDH0928,2011-02-14,3,n_http_distinct_domains_ratio_med,sites web distincts par rapport à sa médiane habituelle,1.3103448152542114,0.6800143122673035
+MDH0580,2011-02-14,1,n_device_disconnect_ratio_med,retraits USB par rapport à sa médiane habituelle,1.0,1.398107647895813
+MDH0580,2011-02-14,2,n_http_job_search_z30,visites de sites d'emploi par rapport à ses 30 dernières journées,-0.6635372638702393,1.036797046661377
+MDH0580,2011-02-14,3,n_email_z30,courriels par rapport à ses 30 dernières journées,-0.15328489243984222,0.8443690538406372
+AHD0848,2011-02-14,1,n_email_ratio_med,courriels par rapport à sa médiane habituelle,1.0,2.42390513420105
+AHD0848,2011-02-14,2,n_email_peer_dev,courriels par rapport à ses pairs,1.0,0.7175858020782471
+AHD0848,2011-02-14,3,n_http_job_search,visites de sites d'emploi,2.0,0.5573188066482544
+CQW0652,2011-02-14,1,n_device_disconnect_ratio_med,retraits USB par rapport à sa médiane habituelle,1.0,1.5043389797210693
+CQW0652,2011-02-14,2,n_http_job_search,visites de sites d'emploi,2.0,1.324936032295227
+CQW0652,2011-02-14,3,n_logon_peer_dev,connexions par rapport à ses pairs,0.0,0.42265644669532776
+CEJ0109,2011-02-14,1,n_device_disconnect_ratio_med,retraits USB par rapport à sa médiane habituelle,1.0,1.449525237083435
+CEJ0109,2011-02-14,2,n_http_job_search,visites de sites d'emploi,2.0,1.3142329454421997
+CEJ0109,2011-02-14,3,n_logon_peer_dev,connexions par rapport à ses pairs,0.0,0.47070327401161194

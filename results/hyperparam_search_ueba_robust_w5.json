@@ -1,0 +1,30 @@
+{
+  "lstm": {
+    "params": {
+      "num_layers": 2,
+      "hidden_size": 64,
+      "dropout": 0.22803499210851796,
+      "learning_rate": 0.0037183641805732083,
+      "weight_decay": 3.972110727381911e-06,
+      "batch_size": 128
+    },
+    "validation_auc_pr": 0.595579121962597,
+    "default_validation_auc_pr": 0.30759365928339616,
+    "n_trials": 12,
+    "search_seconds": 420.8266427000053
+  },
+  "gru": {
+    "params": {
+      "num_layers": 1,
+      "hidden_size": 64,
+      "dropout": 0.12938999080000846,
+      "learning_rate": 0.0021137059440645744,
+      "weight_decay": 8.61257919259488e-06,
+      "batch_size": 128
+    },
+    "validation_auc_pr": 0.4939803688721297,
+    "default_validation_auc_pr": 0.3663879029551559,
+    "n_trials": 12,
+    "search_seconds": 542.9178868000163
+  }
+}
