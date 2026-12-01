@@ -53,3 +53,13 @@ FEATURE_SETS["base_robust"] = [
 FEATURE_SETS["ueba_robust"] = [
     f for f in FEATURE_SETS["ueba_full"] if f not in HTTP_VOLUME_FEATURES
 ]
+
+# Ablation des familles UEBA sans volume web (même chaîne que l'ablation
+# principale, chaque jeu ajoutant une famille au précédent) :
+# base_robust -> ueba_profile_robust -> ueba_peers_robust -> ueba_robust.
+FEATURE_SETS["ueba_profile_robust"] = [
+    f for f in FEATURE_SETS["ueba_profile"] if f not in HTTP_VOLUME_FEATURES
+]
+FEATURE_SETS["ueba_peers_robust"] = [
+    f for f in FEATURE_SETS["ueba_peers"] if f not in HTTP_VOLUME_FEATURES
+]

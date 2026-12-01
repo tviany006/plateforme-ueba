@@ -35,6 +35,8 @@ def simuler(
     modele_initial: object | None = None,
     min_positifs: int = 1,
     historique_presume_normal: np.ndarray | None = None,
+    taux_erreur: float = 0.0,
+    graine_erreur: int = 0,
 ) -> pd.DataFrame:
     """Rejoue le test période par période.
 
@@ -47,7 +49,14 @@ def simuler(
     ``historique_presume_normal`` : journées passées sans étiquette, traitées
     comme normales (la prévalence est de quelques pour mille) et ajoutées à
     l'apprentissage ; seulement sans ``base``.
+    ``taux_erreur`` : probabilité que l'analyste se trompe sur une journée
+    examinée (l'étiquette transmise au réentraînement est alors inversée) ;
+    0 = analyste parfait. Les mesures restent calculées sur les vraies
+    étiquettes.
     """
+    if not 0.0 <= taux_erreur <= 1.0:
+        raise ValueError("Le taux d'erreur doit être compris entre 0 et 1.")
+    rng_erreur = np.random.default_rng(graine_erreur)
     if base is None and modele_initial is None:
         raise ValueError("Sans données de départ, il faut un modèle initial.")
     if base is not None and historique_presume_normal is not None:
@@ -80,7 +89,11 @@ def simuler(
         alerte = file_du_jour(sous, "score", budget)
         frame.loc[idx[alerte], "alerte"] = True
         revele_X.append(test["X"][idx[alerte]])
-        revele_y.append(test["y"][idx[alerte]])
+        verdicts = test["y"][idx[alerte]].copy()
+        if taux_erreur > 0:
+            erreurs = rng_erreur.random(len(verdicts)) < taux_erreur
+            verdicts[erreurs] = 1 - verdicts[erreurs]
+        revele_y.append(verdicts)
         if not mise_a_jour:
             continue
         X = np.concatenate([X0, *revele_X])

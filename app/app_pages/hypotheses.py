@@ -34,6 +34,7 @@ from app.components.final_results import (
 )
 from app.components.formatting import download_table, fr, fr_table
 from app.components.navigation import render_page_header
+from src.config import RESULTS_DIR
 
 render_page_header(
     "Hypothèses de recherche",
@@ -70,6 +71,21 @@ def default_test(a: str, b: str) -> pd.Series | None:
     if default_tests.empty:
         return None
     row = default_tests[default_tests["a"].eq(a) & default_tests["b"].eq(b)]
+    return None if row.empty else row.iloc[0]
+
+
+ABLATION_PATH = RESULTS_DIR / "ablation_robuste_tests.parquet"
+ablation_tests = pd.read_parquet(ABLATION_PATH) if ABLATION_PATH.exists() else pd.DataFrame()
+if not ablation_tests.empty:
+    ablation_tests = ablation_tests.assign(
+        significant_5pct=(ablation_tests["ci_low"] > 0) | (ablation_tests["ci_high"] < 0))
+
+
+def ablation_test(a: str, b: str) -> pd.Series | None:
+    """Apport d'une famille UEBA sans volume web (`results/ablation_robuste.md`)."""
+    if ablation_tests.empty:
+        return None
+    row = ablation_tests[ablation_tests["a"].eq(a) & ablation_tests["b"].eq(b)]
     return None if row.empty else row.iloc[0]
 
 
@@ -179,16 +195,19 @@ with st.container(border=True):
     st.markdown("\n".join([
         "Tests appariés :",
         test_line(gain, "XGBoost, indicateurs UEBA − compteurs bruts"),
-        test_line(default_test("xgboost (ueba_profile)", "xgboost (base)"), "apport du profil personnel (`base`)"),
-        test_line(default_test("xgboost (ueba_peers)", "xgboost (ueba_profile)"), "apport des groupes de pairs"),
-        test_line(default_test("xgboost (ueba_full)", "xgboost (ueba_peers)"), "apport du contenu"),
+        "",
+        "Apport de chaque famille, sans volume web (XGBoost, paramètres par défaut, 5 graines) :",
+        test_line(ablation_test("ueba_profile_robust", "base_robust"), "profil personnel et horaires"),
+        test_line(ablation_test("ueba_peers_robust", "ueba_profile_robust"), "groupes de pairs"),
+        test_line(ablation_test("ueba_robust", "ueba_peers_robust"), "contenu (web, courriel, fichiers)"),
     ]))
     st.markdown(
         f"**Lecture.** Les indicateurs comportementaux font passer XGBoost de {fr(mean('base_robust', 'xgboost'))} "
         f"à {fr(mean('ueba_robust', 'xgboost'))} d'AUC-PR, et les modèles supervisés en profitent tous. L'écart au "
-        "**profil personnel** porte l'essentiel du gain ; l'apport des pairs et du contenu n'est pas significatif "
-        "après correction de Holm. **Réserve** : cette décomposition est mesurée sur la comparaison aux paramètres par défaut, qui "
-        "contient le volume web."
+        "**profil personnel** porte l'essentiel du gain ; les groupes de pairs n'apportent rien de mesurable. "
+        "**Réserve** : l'apport du contenu correspond presque entièrement à quatre variables (sites d'emploi et de "
+        "divulgation, et leurs écarts au profil) qui reprennent des domaines cités par les scénarios CERT ; les "
+        "retirer coûte 0,081 d'AUC-PR."
     )
 
 # --- QS2 : choix du modèle --------------------------------------------------
@@ -253,7 +272,7 @@ with st.container(border=True):
                              and emp["delai_median_jours"] <= day["delai_median_jours"]))
         ok_main = dict(verdicts).get(BUDGET, False)
         all_ok = all(v for _, v in verdicts)
-        st.markdown(":green-badge[Confirmée] :orange-badge[Avec réserves]" if ok_main and not all_ok
+        st.markdown(":orange-badge[Partiellement confirmée]" if ok_main and not all_ok
                     else ":green-badge[Confirmée]" if all_ok else ":orange-badge[Non confirmée]")
         names = {"niveau": "Niveau", "budget": "Budget", "enquetes_par_jour": "Enquêtes / jour",
                  "employes_distincts": "Employés à examiner", "inities_detectes": "Initiés détectés",
@@ -283,7 +302,8 @@ with st.container(border=True):
         overall = main.loc["toutes les journées"]
         new_ones = main.loc["initiés non encore confirmés"]
         significant = overall["ic_bas"] > 0
-        st.markdown(":green-badge[Confirmée] :orange-badge[Portée limitée]" if significant else ":gray-badge[Non confirmée]")
+        st.markdown(":green-badge[Confirmée]" if significant and new_ones["ic_bas"] > 0
+                    else ":orange-badge[Partiellement confirmée]" if significant else ":gray-badge[Non confirmée]")
         names = {"scenario": "Scénario", "reentrainements": "Réentraînements", "auc_pr": "AUC-PR",
                  "auc_pr_non_confirmes": "AUC-PR (non confirmés)", "inities_detectes": "Initiés détectés", "inities": "Initiés"}
         st.dataframe(fr_table(scen[list(names)].rename(columns=names), decimals=4,
@@ -303,6 +323,7 @@ with st.container(border=True):
             + (f"Sans aucun incident connu, la meilleure règle de démarrage ne détecte que "
                f"{int(cold_test.iloc[0]['inities_detectes'])} initiés sur {int(cold_test.iloc[0]['inities'])}, comme "
                "Isolation Forest seule. " if not cold_test.empty else "")
-            + "L'analyste simulé ne se trompe jamais : ce gain est une borne optimiste (page « Retour de l'analyste »)."
+            + "Le gain suppose un analyste fiable : il se maintient avec 5 % de verdicts erronés, tombe à +0,010 "
+              "(non significatif) avec 10 % et disparaît avec 20 % (`results/analyste_imparfait.md`)."
         )
         download_table(scen, "boucle_analyste_scenarios")

@@ -278,10 +278,11 @@ else:
         )
         st.markdown(
             "Tous les négatifs sont conservés ; seuls les positifs de k initiés tirés au hasard le sont (5 tirages par k). "
-            "**Avec seulement 5 initiés connus (environ 56 journées malveillantes), XGBoost atteint en validation "
-            "le double du meilleur modèle non supervisé sur la même période** (0,263 contre 0,13) ; la performance "
-            "continue de croître jusqu'aux 36 initiés du train. "
-            "Quelques exemples d'attaques passées valent donc mieux qu'une détection d'anomalies sans labels."
+            "Avec 2 initiés connus, XGBoost fait moins bien que la détection non supervisée. Avec 5 (environ 56 "
+            "journées malveillantes), il la dépasse en moyenne (0,263 en validation contre 0,13), mais le résultat "
+            "varie beaucoup d'un tirage à l'autre. **Le gain ne devient net et régulier qu'à partir d'une dizaine "
+            "d'initiés**, et la performance continue de croître jusqu'aux 36 initiés du train. En pratique, on "
+            "démarre en non supervisé et l'on bascule à mesure que des incidents sont confirmés."
         )
         download_table(scarcity, "rarete_des_labels")
     with tab_pre:

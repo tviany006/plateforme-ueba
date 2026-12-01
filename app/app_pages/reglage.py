@@ -21,6 +21,7 @@ from app.components.final_results import (
 )
 from app.components.formatting import download_figure, download_table, fr, fr_table
 from app.components.navigation import render_page_header
+from src.config import RESULTS_DIR
 
 FIGURES = Path(__file__).resolve().parents[2] / "memoire" / "figures"
 
@@ -117,8 +118,24 @@ with tab_ablation:
     st.markdown(
         "**Lecture.** L'écart au profil personnel apporte le gain le plus fort ; l'apport des groupes de pairs et du "
         "contenu n'est pas significatif après correction de Holm. Le passage de `ueba_full` à `ueba_robust` mesure la part de l'artefact "
-        "du volume web."
+        "du volume web. Ces jeux contiennent le volume web : l'ablation est refaite sans lui ci-dessous."
     )
+    robust_path = RESULTS_DIR / "ablation_robuste.parquet"
+    if robust_path.exists():
+        st.markdown("**Ablation sans volume web** (XGBoost, paramètres par défaut, scores moyennés sur 5 graines)")
+        robust = pd.read_parquet(robust_path)
+        st.dataframe(
+            fr_table(robust[["famille", "variables", "auc_pr_validation", "auc_pr_test"]].rename(columns={
+                "famille": "Jeu (cumulatif)", "variables": "Variables",
+                "auc_pr_validation": "AUC-PR validation", "auc_pr_test": "AUC-PR test"}),
+                integers=("Variables",)),
+            hide_index=True, width="stretch",
+        )
+        st.caption(
+            "Le profil personnel et les horaires apportent l'essentiel ; les pairs rien de mesurable ; le contenu "
+            "+0,083, presque entièrement dû aux variables de sites d'emploi et de divulgation, qui reprennent les "
+            "scénarios CERT (`results/ablation_robuste.md`, page Hypothèses pour les tests)."
+        )
 
 with tab_curves:
     curve_set = st.segmented_control(
