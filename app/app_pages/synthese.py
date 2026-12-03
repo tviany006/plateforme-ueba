@@ -62,9 +62,9 @@ with tab_protocol:
           final [label="Score journalier\\nXGBoost, choisi\\nsur la validation", fillcolor="#D5F0E3"];
           risk [label="Risque par employé\\nmaximum sur\\n5 jours actifs", fillcolor="#D5F0E3"];
           eval [label="Évaluation sur le test\\nIC bootstrap · tests appariés\\ncorrection de Holm", fillcolor="#FDE0DC"];
-          loop [label="Retour de l'analyste\\nréentraînement\\nchaque semaine", fillcolor="#FFF1D6"];
+          loop [label="Alertes expliquées\\nétude de cas\\npar scénario", fillcolor="#FFF1D6"];
           logs -> table -> feats -> split -> models -> final -> risk -> eval;
-          risk -> loop [style=dashed]; loop -> final [style=dashed];
+          risk -> loop [style=dashed];
         }
         """,
         width="stretch",

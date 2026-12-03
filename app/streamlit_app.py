@@ -37,7 +37,7 @@ PAGES = {
         page("reglage.py", "Réglage et ablation", ":material/science:"),
         page("walk_forward.py", "Robustesse temporelle", ":material/timeline:"),
         page("risque_employe.py", "Risque par employé", ":material/person_alert:"),
-        page("boucle_analyste.py", "Retour de l'analyste", ":material/sync:"),
+        page("etude_cas.py", "Étude de cas par scénario", ":material/manage_search:"),
     ],
     "Démonstration": [
         page("scoring_live.py", "Scoring au fil de l'eau", ":material/play_circle:"),

@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+import pandas as pd
 import streamlit as st
 
 from app.theme import (
@@ -28,11 +29,11 @@ from app.components.navigation import render_page_header
 from app.components.cards import render_kpi_card
 from app.components.formatting import fr, pluriel
 from app.components.plots import sankey_data_flow
+from src.config import RESULTS_DIR
 from app.components.final_results import (
     CANDIDATES,
     FEATURE_SET_LABELS,
     MAIN_FEATURE_SET,
-    analyst_loop,
     employee_level,
     final_model_composition,
     final_model_headline,
@@ -70,7 +71,7 @@ st.caption(
 render_page_header(
     "Proposition d'une analyse comportementale pour la détection des menaces internes",
     "Des indicateurs comportementaux (écart au profil personnel, aux horaires, aux pairs et au contenu), un modèle "
-    "choisi sur la validation parmi quatre candidats, un risque par employé et une boucle de retour de l'analyste, "
+    "choisi sur la validation parmi quatre candidats, un risque par employé et des alertes expliquées, lues scénario par scénario, "
     "évalués sur CERT r4.2 avec un protocole chronologique sans fuite.",
     icon="dashboard",
 )
@@ -112,16 +113,13 @@ with st.container(border=True):
             "puis `python -m experiments.run_final_model_eval`."
         )
 
-    # Second niveau (risque par employé) et boucle de retour de l'analyste.
+    # Second niveau (risque par employé) et étude de cas par scénario.
     employee = employee_level()
-    loop = analyst_loop()
-    if not employee.empty and not loop["scenarios"].empty:
-        st.caption("Second niveau et boucle de l'analyste — test, file de 5 par jour")
+    cas_path = RESULTS_DIR / "etude_cas_scenarios_detection.parquet"
+    cas = pd.read_parquet(cas_path).set_index("scenario") if cas_path.exists() else pd.DataFrame()
+    if not employee.empty:
+        st.caption("Second niveau (test, file de 5 par jour) et étude de cas par scénario")
         level = employee[employee["partition"].eq("test") & employee["budget"].eq(5)].set_index("niveau")
-        loop_auc = loop["scenarios"].set_index("scenario")["auc_pr"]
-        frozen, updated = float(loop_auc.iloc[0]), float(loop_auc.iloc[1])
-        cold = loop["cold"]
-        cold_test = cold[cold["partition"].eq("test")].iloc[0] if not cold.empty else None
         e1, e2, e3, e4 = st.columns(4)
         with e1:
             render_kpi_card(
@@ -136,16 +134,16 @@ with st.container(border=True):
                 COLOR_ACCENT,
                 help_text=f"Initiés détectés : {int(level.loc['employé', 'inities_detectes'])} / {int(level.loc['employé', 'inities'])}",
             )
-        with e3:
-            render_kpi_card(
-                "Retour de l'analyste", f"{fr(frozen)} → {fr(updated)}", COLOR_SUCCESS,
-                help_text="AUC-PR, modèle figé → réentraîné chaque semaine",
-            )
-        with e4:
-            if cold_test is not None:
+        if not cas.empty:
+            with e3:
                 render_kpi_card(
-                    "Sans incident connu", f"{int(cold_test['inities_detectes'])} / {int(cold_test['inities'])}",
-                    COLOR_ERROR, help_text="Initiés détectés : pas mieux qu'Isolation Forest seule",
+                    "Exfiltration nocturne (sc. 1)", f"{fr(cas.loc[1, 'rappel_niveau_eleve'] * 100, 0)} % alertées",
+                    COLOR_SUCCESS, help_text="Sites de divulgation et USB hors des horaires habituels",
+                )
+            with e4:
+                render_kpi_card(
+                    "Départ vers un concurrent (sc. 2)", f"{fr(cas.loc[2, 'rappel_niveau_eleve'] * 100, 0)} % alertées",
+                    COLOR_SUCCESS, help_text="Retraits USB inhabituels et sites d'emploi",
                 )
 
 st.markdown("---")
@@ -228,14 +226,14 @@ SECTIONS = {
         ("app_pages/preparation.py", "Contrôle d'intégrité", "Schémas des sources et effectifs du découpage 55/15/30."),
     ],
     "Résultats": [
-        ("app_pages/hypotheses.py", "Hypothèses", "Verdict chiffré de HP, HS1, HS2 (employé) et HS3 (boucle)."),
+        ("app_pages/hypotheses.py", "Hypothèses", "Verdict chiffré de HP, HS1 et HS2 ; réponses à QS2 et QS4."),
         ("app_pages/synthese.py", "Synthèse visuelle", "Diagrammes et graphiques de présentation, exportables en PNG."),
         ("app_pages/modeles.py", "Sélection du modèle", "Quatre candidats, trois jeux, tests appariés, modèle retenu."),
         ("app_pages/volume_web.py", "Artefact du volume web", "Pourquoi le volume web gonfle les scores sur CERT."),
         ("app_pages/reglage.py", "Réglage et ablation", "Optuna, ablation UEBA et courbes d'apprentissage."),
         ("app_pages/walk_forward.py", "Robustesse temporelle", "Validation glissante sur 5 plis : XGBoost, LSTM, GRU et combinaison."),
         ("app_pages/risque_employe.py", "Risque par employé", "Second niveau : charge de l'analyste, file du jour, risque d'un employé."),
-        ("app_pages/boucle_analyste.py", "Retour de l'analyste", "Modèle figé contre mis à jour, démarrage sans incident connu."),
+        ("app_pages/etude_cas.py", "Étude de cas par scénario", "Indicateurs de chaque type d'initié, attendus et observés."),
     ],
     "Démonstration": [
         ("app_pages/scoring_live.py", "Scoring au fil de l'eau", "Rejeu des scores d'un employé, curseur de faux positifs."),

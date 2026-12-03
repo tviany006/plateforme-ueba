@@ -1,9 +1,9 @@
-"""Verdict chiffré des hypothèses du mémoire, version 2 (option A) : HP, HS1, HS2, HS3.
+"""Verdict chiffré des hypothèses du mémoire, version 3 : HP, HS1, HS2 ; réponses à QS2 et QS4.
 
 Sujet : « Proposition d'une analyse comportementale pour la détection des menaces
 internes ». HP porte sur l'approche à deux niveaux, HS1 sur les indicateurs, HS2 sur
-le risque par employé et HS3 sur la boucle de retour de l'analyste ; le choix du
-modèle (QS2) se fait entre quatre candidats. Les badges et les chiffres principaux
+le risque par employé ; le choix du modèle (QS2) se fait entre quatre candidats, et
+l'étude de cas par scénario répond à QS4. Les badges et les chiffres principaux
 sont calculés à partir de `results/`.
 """
 from __future__ import annotations
@@ -20,7 +20,6 @@ from app.components.final_results import (
     CANDIDATES,
     FEATURE_SET_LABELS,
     MAIN_FEATURE_SET,
-    analyst_loop,
     employee_level,
     ensemble_tests,
     final_extras,
@@ -32,7 +31,7 @@ from app.components.final_results import (
     random_forest_full,
     seed_stability,
 )
-from app.components.formatting import download_table, fr, fr_table
+from app.components.formatting import fr, fr_table
 from app.components.navigation import render_page_header
 from src.config import RESULTS_DIR
 
@@ -51,7 +50,6 @@ default_tests = paired_tests_default()
 headline = final_model_headline()
 extras = final_extras()
 employee = employee_level()
-loop = analyst_loop()
 BUDGET = 5
 
 
@@ -121,8 +119,8 @@ def ci_low(text: str) -> float:
 st.info(
     "**L'approche proposée**, en deux niveaux : un score journalier, donné par un modèle choisi sur la validation "
     "parmi quatre candidats (XGBoost, Random Forest, LSTM, Isolation Forest), puis un **risque par employé**, "
-    "maximum des scores de ses cinq dernières journées actives. Une **boucle** réentraîne le modèle chaque semaine "
-    "avec les décisions de l'analyste. Les règles de verdict ont été fixées avant les calculs. Lecture des tests : "
+    "maximum des scores de ses cinq dernières journées actives ; chaque alerte est expliquée par ses indicateurs "
+    "principaux. Les règles de verdict ont été fixées avant les calculs. Lecture des tests : "
     "deux scores sont comparés sur les mêmes journées par bootstrap apparié sur les utilisateurs.",
     icon=":material/info:",
 )
@@ -290,40 +288,27 @@ with st.container(border=True):
             "statistiquement (`results/risque_employe.md`)."
         )
 
-# --- HS3 --------------------------------------------------------------------
+# --- QS4 --------------------------------------------------------------------
 with st.container(border=True):
-    st.markdown("### HS3 — Le retour de l'analyste améliore la détection au fil du temps")
-    st.markdown("Règle : *sur le test, le modèle mis à jour dépasse le modèle figé, avec un écart significatif (test apparié).*")
-    scen, ltests = loop["scenarios"], loop["tests"]
-    if scen.empty or ltests.empty:
-        st.warning("Résultats absents. Lancez `python -m experiments.run_boucle_analyste`.")
+    st.markdown("### QS4 — Quels comportements l'approche reconnaît-elle pour chaque type d'initié ?")
+    st.markdown(":blue-badge[Réponse descriptive, sans hypothèse]")
+    cas_path = RESULTS_DIR / "etude_cas_scenarios_detection.parquet"
+    if not cas_path.exists():
+        st.warning("Résultats absents. Lancez `python -m experiments.run_etude_cas_scenarios`.")
     else:
-        main = ltests[ltests["comparaison"].str.startswith("2.")].set_index("portee")
-        overall = main.loc["toutes les journées"]
-        new_ones = main.loc["initiés non encore confirmés"]
-        significant = overall["ic_bas"] > 0
-        st.markdown(":green-badge[Confirmée]" if significant and new_ones["ic_bas"] > 0
-                    else ":orange-badge[Partiellement confirmée]" if significant else ":gray-badge[Non confirmée]")
-        names = {"scenario": "Scénario", "reentrainements": "Réentraînements", "auc_pr": "AUC-PR",
-                 "auc_pr_non_confirmes": "AUC-PR (non confirmés)", "inities_detectes": "Initiés détectés", "inities": "Initiés"}
-        st.dataframe(fr_table(scen[list(names)].rename(columns=names), decimals=4,
-                              integers=("Réentraînements", "Initiés détectés", "Initiés")), hide_index=True, width="stretch")
-        st.markdown("\n".join([
-            f"- Toutes les journées : écart {fr(overall['ecart_auc_pr'])} [IC 95 % {fr(overall['ic_bas'])} ; "
-            f"{fr(overall['ic_haut'])}], p = {fr(overall['p'])}.",
-            f"- Initiés non encore confirmés : écart {fr(new_ones['ecart_auc_pr'])} [IC 95 % {fr(new_ones['ic_bas'])} ; "
-            f"{fr(new_ones['ic_haut'])}], p = {fr(new_ones['p'])}.",
-        ]))
-        cold = loop["cold"]
-        cold_test = cold[cold["partition"].eq("test")] if not cold.empty else cold
-        st.markdown(
-            "**Lecture.** Le modèle réentraîné chaque semaine dépasse le modèle figé, et l'écart est significatif. "
-            "**Réserves** : le gain vient surtout d'initiés déjà démasqués ; sur les initiés que l'analyste n'a pas "
-            "encore trouvés, il n'est pas démontré. "
-            + (f"Sans aucun incident connu, la meilleure règle de démarrage ne détecte que "
-               f"{int(cold_test.iloc[0]['inities_detectes'])} initiés sur {int(cold_test.iloc[0]['inities'])}, comme "
-               "Isolation Forest seule. " if not cold_test.empty else "")
-            + "Le gain suppose un analyste fiable : il se maintient avec 5 % de verdicts erronés, tombe à +0,010 "
-              "(non significatif) avec 10 % et disparaît avec 20 % (`results/analyste_imparfait.md`)."
+        cas = pd.read_parquet(cas_path)
+        st.dataframe(
+            fr_table(cas.rename(columns={
+                "scenario": "Scénario", "inities": "Initiés", "journees_malveillantes": "Journées malveillantes",
+                "rappel_niveau_eleve": "Rappel (niveau élevée)", "inities_alertes": "Initiés alertés",
+                "rang_median": "Rang médian"}), decimals=3,
+                integers=("Scénario", "Initiés", "Journées malveillantes", "Initiés alertés")),
+            hide_index=True, width="stretch",
         )
-        download_table(scen, "boucle_analyste_scenarios")
+        st.markdown(
+            "**Lecture.** L'exfiltration nocturne (scénario 1) est reconnue par ses six indicateurs attendus : sites "
+            "de divulgation, clés USB hors des horaires habituels, arrivée plus tôt. Le départ vers un concurrent "
+            "(scénario 2) l'est surtout comme un écart aux habitudes : retraits de clés USB inhabituels, hausse des "
+            "visites de sites d'emploi. Le scénario 3 (un initié, deux journées) n'est pas interprétable. Détail : "
+            "page « Étude de cas par scénario »."
+        )
