@@ -1,9 +1,9 @@
-"""Verdict chiffré des hypothèses du mémoire, version 3 : HP, HS1, HS2 ; réponses à QS2 et QS4.
+"""Verdict chiffré des hypothèses du mémoire (schéma 3-3-3) : HP, HS1, HS2, HS3.
 
 Sujet : « Proposition d'une analyse comportementale pour la détection des menaces
 internes ». HP porte sur l'approche à deux niveaux, HS1 sur les indicateurs, HS2 sur
-le risque par employé ; le choix du modèle (QS2) se fait entre quatre candidats, et
-l'étude de cas par scénario répond à QS4. Les badges et les chiffres principaux
+le modèle (ensemble d'arbres) et HS3 sur le risque par employé ; l'étude de cas par
+scénario complète HP. Les badges et les chiffres principaux
 sont calculés à partir de `results/`.
 """
 from __future__ import annotations
@@ -127,7 +127,7 @@ st.info(
 
 # --- HP ---------------------------------------------------------------------
 with st.container(border=True):
-    st.markdown("### HP — L'approche à deux niveaux détecte les menaces internes de façon fiable et exploitable")
+    st.markdown("### HP — L'approche à deux niveaux détecte de façon fiable les attaques connues, avec des alertes expliquées")
     ci = extras["ci"]
     final_ci = ci[ci["score"].eq("modèle final")] if not ci.empty else ci
     if headline and not final_ci.empty:
@@ -208,12 +208,15 @@ with st.container(border=True):
         "retirer coûte 0,081 d'AUC-PR."
     )
 
-# --- QS2 : choix du modèle --------------------------------------------------
+# --- HS2 : choix du modèle --------------------------------------------------
 with st.container(border=True):
-    st.markdown("### QS2 — Le choix du modèle parmi quatre candidats")
+    st.markdown("### HS2 — Un modèle supervisé d'ensemble d'arbres surpasse les modèles séquentiels et non supervisés")
+    st.markdown(":green-badge[Confirmée] :orange-badge[Avec réserves]")
     st.markdown(
-        "Question de recherche, sans hypothèse associée : *parmi quatre modèles de trois paradigmes, lequel "
-        "transforme les écarts en un score journalier fiable ?* Règle : la meilleure AUC-PR de **validation**."
+        "Règle : *un ensemble d'arbres (XGBoost ou Random Forest) obtient la meilleure AUC-PR de **validation** "
+        "parmi les quatre candidats.* Validation : XGBoost 0,781, Random Forest 0,705, LSTM 0,663, Isolation Forest "
+        "0,029. **Réserves** : à conditions égales, Random Forest égale XGBoost ; au test, l'écart XGBoost − LSTM "
+        "n'est plus significatif après correction de Holm."
     )
     rows = [{"Jeu": fs, **{name: mean(fs, model) for model, name in CANDIDATES.items()}} for fs in FEATURE_SET_LABELS]
     st.caption("AUC-PR moyenne du test sur 10 graines (configurations Optuna).")
@@ -250,9 +253,9 @@ with st.container(border=True):
             "est déclarée comme une limite (`results/random_forest_complet.md`)."
         )
 
-# --- HS2 --------------------------------------------------------------------
+# --- HS3 --------------------------------------------------------------------
 with st.container(border=True):
-    st.markdown("### HS2 — Le risque par employé réduit la charge de l'analyste sans retarder la détection")
+    st.markdown("### HS3 — Le risque par employé réduit la charge de l'analyste sans retarder la détection")
     st.markdown(
         "Règle : *à budget égal, autant d'initiés détectés qu'au niveau journée, moins de nouvelles enquêtes par jour "
         "et un délai médian inférieur ou égal.*"
@@ -288,10 +291,10 @@ with st.container(border=True):
             "significatif : +0,55 enquête par jour, IC 95 % [0,39 ; 0,73] (`results/complements_jury.md`)."
         )
 
-# --- QS4 --------------------------------------------------------------------
+# --- Étude de cas (complément de HP) ------------------------------------------
 with st.container(border=True):
-    st.markdown("### QS4 — Quels comportements l'approche reconnaît-elle pour chaque type d'initié ?")
-    st.markdown(":blue-badge[Réponse descriptive, sans hypothèse]")
+    st.markdown("### Étude de cas — Quels comportements l'approche reconnaît-elle pour chaque type d'initié ?")
+    st.markdown(":blue-badge[Complément de HP, descriptif]")
     cas_path = RESULTS_DIR / "etude_cas_scenarios_detection.parquet"
     if not cas_path.exists():
         st.warning("Résultats absents. Lancez `python -m experiments.run_etude_cas_scenarios`.")

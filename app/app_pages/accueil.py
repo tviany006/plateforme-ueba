@@ -226,7 +226,7 @@ SECTIONS = {
         ("app_pages/preparation.py", "Contrôle d'intégrité", "Schémas des sources et effectifs du découpage 55/15/30."),
     ],
     "Résultats": [
-        ("app_pages/hypotheses.py", "Hypothèses", "Verdict chiffré de HP, HS1 et HS2 ; réponses à QS2 et QS4."),
+        ("app_pages/hypotheses.py", "Hypothèses", "Verdict chiffré de HP et de HS1 à HS3, étude de cas."),
         ("app_pages/synthese.py", "Synthèse visuelle", "Diagrammes et graphiques de présentation, exportables en PNG."),
         ("app_pages/modeles.py", "Sélection du modèle", "Quatre candidats, trois jeux, tests appariés, modèle retenu."),
         ("app_pages/volume_web.py", "Artefact du volume web", "Pourquoi le volume web gonfle les scores sur CERT."),
