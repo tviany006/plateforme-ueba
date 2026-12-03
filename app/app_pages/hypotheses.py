@@ -284,8 +284,8 @@ with st.container(border=True):
             + (f"**Réserves** : la règle n'est pas satisfaite au budget de {', '.join(failing)} (les employés déjà "
                "suspects monopolisent une file trop courte) ; " if failing else "**Réserves** : ")
             + "la règle parlait d'« alertes par jour », identiques par construction ; la charge est mesurée en "
-            "nouvelles enquêtes, mesure définie après une première lecture du test ; l'écart n'a pas été testé "
-            "statistiquement (`results/risque_employe.md`)."
+            "nouvelles enquêtes, mesure définie après une première lecture du test. L'écart de charge est "
+            "significatif : +0,55 enquête par jour, IC 95 % [0,39 ; 0,73] (`results/complements_jury.md`)."
         )
 
 # --- QS4 --------------------------------------------------------------------
@@ -312,3 +312,21 @@ with st.container(border=True):
             "visites de sites d'emploi. Le scénario 3 (un initié, deux journées) n'est pas interprétable. Détail : "
             "page « Étude de cas par scénario »."
         )
+
+# --- Contrôles complémentaires ----------------------------------------------
+with st.container(border=True):
+    st.markdown("### Contrôles complémentaires")
+    st.caption("Demandés par une relecture critique ; aucun choix n'en dépend (`results/complements_jury.md`, "
+               "`lstm_complet.md`, `non_supervise_ensemble.md`).")
+    st.markdown("\n".join([
+        "- **Métrique de Le et al. (2021)** : en examinant 0,1 % des journées, l'approche repère **94 %** des initiés "
+        "(Isolation Forest : 0 % ; LOF : 50 %).",
+        "- **Signal USB** : pas un artefact comme le volume web (une règle USB seule plafonne à 0,069 d'AUC-PR) ; "
+        "c'est un vrai comportement d'attaque (USB dans 93 % des journées malveillantes, 16 % des normales), et le "
+        "retirer coûte 0,092.",
+        "- **LSTM sur toutes les fenêtres** : 0,496 au test (0,599 avec le sous-échantillon) ; la règle désigne "
+        "toujours XGBoost.",
+        "- **Scénario jamais vu** : appris sans aucun exemple du scénario 1 ou 2, le modèle n'en détecte **aucun "
+        "initié** (0/7, 0/8). Le supervisé reconnaît ce qu'il a appris ; il faut l'associer à un détecteur non "
+        "supervisé pour signaler l'inconnu.",
+    ]))
