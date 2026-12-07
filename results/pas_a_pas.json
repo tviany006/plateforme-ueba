@@ -1,0 +1,48 @@
+{
+  "user": "CEJ0109",
+  "date": "2011-02-14",
+  "scenario": 2,
+  "premiere_malveillante": "2011-02-07",
+  "logon": [
+    "09:13"
+  ],
+  "logoff": [
+    "18:25"
+  ],
+  "usb_branchements": [
+    "10:18",
+    "15:01",
+    "16:39"
+  ],
+  "usb_retraits": [
+    "10:32",
+    "15:26",
+    "16:47"
+  ],
+  "indicateurs": [
+    {
+      "libelle": "retraits USB par rapport à sa médiane habituelle",
+      "valeur": 1.0,
+      "contribution": 1.449525237083435
+    },
+    {
+      "libelle": "visites de sites d'emploi",
+      "valeur": 2.0,
+      "contribution": 1.3142329454421997
+    },
+    {
+      "libelle": "connexions par rapport à ses pairs",
+      "valeur": 0.0,
+      "contribution": 0.4707032740116119
+    }
+  ],
+  "score": 0.9952829011405896,
+  "niveau": "élevée",
+  "seuil_eleve": 0.986023410786932,
+  "alertes_du_jour": 12,
+  "employes_actifs": 874,
+  "risque": 0.9995257942945566,
+  "rang_employe": 4,
+  "entree_file": "2011-02-10",
+  "label": 1
+}

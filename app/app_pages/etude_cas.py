@@ -129,3 +129,41 @@ st.info(
     "pas la cause de l'incident.",
     icon=":material/lightbulb:",
 )
+
+# --- Pas à pas d'une alerte (figure 4.4 du mémoire) ---------------------------
+PAS = RESULTS_DIR / "pas_a_pas.json"
+if PAS.exists():
+    import json
+
+    p = json.loads(PAS.read_text(encoding="utf-8"))
+    st.markdown("---")
+    st.subheader(f"Pas à pas : une journée de {p['user']}, du journal brut à la file d'enquêtes")
+    st.caption(
+        f"Initié du scénario {p['scenario']}, première journée malveillante le "
+        f"{pd.Timestamp(p['premiere_malveillante']):%d/%m/%Y}. Source : `results/pas_a_pas.json` "
+        "(`python -m experiments.export_pas_a_pas`)."
+    )
+    heures = lambda h: ", ".join(x.replace(":", " h ") for x in h)  # noqa: E731
+    ind = p["indicateurs"]
+    etapes = [
+        (":material/description:", f"1. Journaux bruts du {pd.Timestamp(p['date']):%d/%m/%Y}",
+         f"Connexion à {heures(p['logon'])}, déconnexion à {heures(p['logoff'])} ; "
+         f"{len(p['usb_branchements'])} branchements de clé USB ({heures(p['usb_branchements'])}) et "
+         f"{len(p['usb_retraits'])} retraits ; visites de sites d'emploi."),
+        (":material/tune:", "2. Indicateurs (63 variables, sans information future)",
+         (lambda t: t[:1].upper() + t[1:])(" ; ".join(f"{i['libelle']} : {fr(i['valeur'], 1)}" for i in ind)) + "."),
+        (":material/speed:", "3. Score journalier",
+         f"Moyenne de cinq XGBoost, rang centile **{fr(p['score'], 4)}** ≥ seuil « élevée » {fr(p['seuil_eleve'], 3)} : "
+         f"alerte, l'une des {p['alertes_du_jour']} levées pour {p['employes_actifs']} employés actifs."),
+        (":material/group:", "4. Niveau employé",
+         f"Risque = maximum des cinq dernières journées actives, {fr(p['risque'], 4)} : "
+         f"**{p['rang_employe']}e** des employés à examiner ce jour-là (file de cinq), présent dans la file depuis le "
+         f"{pd.Timestamp(p['entree_file']):%d/%m/%Y}."),
+        (":material/psychology:", "5. Explication",
+         "Contributions au score : " + " ; ".join(f"{i['libelle']} ({fr(i['contribution'], 2)})" for i in ind)
+         + ". *Vérité CERT, inconnue de l'analyste : journée "
+         + ("malveillante" if p["label"] else "normale") + ".*"),
+    ]
+    for _, titre, texte in etapes:
+        with st.container(border=True):
+            st.markdown(f"**{titre}**  \n{texte}")

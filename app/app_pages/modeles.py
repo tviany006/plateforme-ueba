@@ -308,13 +308,28 @@ else:
                      column_config={"modele": "Modèle", "entrainement_s": "Entraînement (s)", "journee": "Journée scorée",
                                     "utilisateurs_du_jour": "Utilisateurs", "score_d_une_journee_ms": "Score de la journée (ms)",
                                     "n_train": "Exemples d'entraînement"})
-        total_fit = times["entrainement_s"].sum() * 5 / 60
-        total_score = times["score_d_une_journee_ms"].sum() * 5
+        xgb = times[times["modele"].eq("xgboost")].iloc[0]
         st.markdown(
-            f"Le modèle final moyenne 5 graines par modèle : environ **{fr(total_fit, 0)} minutes** d'entraînement sur "
-            f"un processeur et **{fr(total_score, 0)} ms** pour scorer une journée complète, ce qui permet un réentraînement "
-            "régulier et un score quotidien sans infrastructure particulière."
+            f"Le modèle retenu, XGBoost, moyenne 5 graines : environ **{fr(xgb['entrainement_s'] * 5, 0)} secondes** "
+            f"d'entraînement sur un processeur et **{fr(xgb['score_d_une_journee_ms'] * 5, 0)} ms** pour scorer une "
+            "journée complète, ce qui permet un réentraînement régulier et un score quotidien sans infrastructure "
+            "particulière. Le LSTM et le GRU, plus lents, ne sont pas retenus."
         )
+        cout = RESULTS_DIR / "cout_operationnel.json"
+        if cout.exists():
+            import json
+
+            c = json.loads(cout.read_text(encoding="utf-8"))
+            st.markdown("**En service, sur une journée réelle** (portable sans processeur graphique)")
+            cols = st.columns(3)
+            cols[0].metric("Noter les journées et la file d'alertes", f"{c['alertes_ms']} ms",
+                           help=f"{c['employes_actifs']} employés actifs le {pd.Timestamp(c['jour']):%d/%m/%Y}, "
+                                f"journée la plus chargée du test ; {c['alertes']} alertes.")
+            cols[1].metric("Expliquer les alertes", f"{c['explication_ms']} ms")
+            cols[2].metric("Classer les employés à examiner", f"{c['employes_ms']} ms",
+                           help=f"Fenêtre de trois semaines, {c['journees_fenetre']} journées.")
+            st.caption(f"Outil enregistré : {fr(c['taille_mo'], 1)} Mo (cinq modèles XGBoost). Le calcul nocturne des "
+                       "variables n'est pas inclus. Source : `results/cout_operationnel.json`.")
 
 # --- 5. Benchmark de référence et historique --------------------------------
 st.markdown("---")

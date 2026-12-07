@@ -323,7 +323,7 @@ with st.container(border=True):
                "`lstm_complet.md`, `non_supervise_ensemble.md`).")
     st.markdown("\n".join([
         "- **Métrique de Le et al. (2021)** : en examinant 0,1 % des journées, l'approche repère **94 %** des initiés "
-        "(Isolation Forest : 0 % ; LOF : 50 %).",
+        "(Isolation Forest : 6 % ; LOF : 50 %).",
         "- **Signal USB** : pas un artefact comme le volume web (une règle USB seule plafonne à 0,069 d'AUC-PR) ; "
         "c'est un vrai comportement d'attaque (USB dans 93 % des journées malveillantes, 16 % des normales), et le "
         "retirer coûte 0,092.",
@@ -333,3 +333,31 @@ with st.container(border=True):
         "initié** (0/7, 0/8). Le supervisé reconnaît ce qu'il a appris ; il faut l'associer à un détecteur non "
         "supervisé pour signaler l'inconnu.",
     ]))
+
+# --- Positionnement par rapport à la littérature (tableau 4.11 du mémoire) ----
+st.markdown("---")
+st.subheader("Positionnement par rapport à la littérature")
+st.caption(
+    "Chiffres rapportés par les auteurs (références du mémoire, chapitre 2) ; « — » : non repris. Version, unité "
+    "d'analyse et définition des positifs diffèrent : ces chiffres situent les travaux, ils ne les classent pas."
+)
+st.dataframe(
+    pd.DataFrame(
+        [
+            ("Tuor et al. (2017)", "r6.2", "réseaux denses et récurrents non supervisés", "chronologique",
+             "journées de menace au 95,5e centile moyen"),
+            ("Yuan et al. (2018)", "—", "LSTM puis CNN", "non précisé", "AUC 0,9449"),
+            ("Le et al. (2020)", "r5.2", "LR, RF, réseau de neurones, XGBoost", "chronologique",
+             "85 % des initiés pour 0,78 % de faux positifs"),
+            ("Sharma et al. (2020)", "—", "auto-encodeur LSTM", "—", "9,84 % de faux positifs"),
+            ("Le et al. (2021)", "—", "ensembles non supervisés", "—", "60 % des initiés pour un budget de 0,1 %"),
+            ("Elbasheer et al. (2025)", "—", "Transformer", "échantillonnage d'utilisateurs",
+             "métriques sur une prévalence artificielle"),
+            ("Ce travail", "r4.2", "indicateurs UEBA, XGBoost, niveau employé, alertes expliquées",
+             "chronologique, zone tampon, test réservé",
+             "AUC-PR 0,793 ; 16/16 initiés à 1 % de faux positifs ; 94 % pour un budget de 0,1 %"),
+        ],
+        columns=["Travail", "Version CERT", "Méthode", "Découpage", "Résultat rapporté"],
+    ),
+    hide_index=True, width="stretch",
+)
